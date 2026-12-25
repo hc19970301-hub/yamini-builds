@@ -1,0 +1,46 @@
+name: Sync Feishu Builds
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: sync-feishu-builds
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Pull Feishu bitable and generate curated-builds-v2.json
+        env:
+          FEISHU_APP_ID: ${{ secrets.FEISHU_APP_ID }}
+          FEISHU_APP_SECRET: ${{ secrets.FEISHU_APP_SECRET }}
+          FEISHU_APP_TOKEN: ${{ secrets.FEISHU_APP_TOKEN }}
+          FEISHU_BUILDS_TABLE_ID: ${{ secrets.FEISHU_BUILDS_TABLE_ID }}
+          FEISHU_RULES_TABLE_ID: ${{ secrets.FEISHU_RULES_TABLE_ID }}
+        run: |
+          mkdir -p site
+          node sync-feishu-builds.mjs --out site/curated-builds-v2.json
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
