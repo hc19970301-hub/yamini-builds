@@ -35,7 +35,7 @@ const RULE_KIND_MAP = {
 }
 
 const VALID_ARCH_TAGS = new Set(['AD', 'AP', '坦克', '辅助', '特效', '混伤'])
-const VALID_RATINGS = new Set(['SSS', 'SS', 'S', 'A', 'B'])
+const VALID_RATINGS = new Set(['SSS', 'SS', 'S', 'A', 'B', 'SB'])
 
 const AUGMENT_NAME_ALIASES = {
   纯粹主义术士: ['纯粹主义者 - 术师', '纯粹主义者-术师'],
@@ -514,7 +514,7 @@ export function convertRowsToFeed(buildRows, ruleRows, catalogPaths = {}) {
     }
 
     const archTag = String(row['流派标签'] ?? '').trim()
-    const rating = String(row['评级'] ?? '').trim()
+    const rating = String(row['评级'] ?? '').trim().toUpperCase()
     const build = {
       id: slugifyId('curated', `${heroId}-${buildName}`),
       name: buildName.slice(0, 40),
